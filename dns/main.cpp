@@ -5,10 +5,10 @@
 //  Created by Corey Ferguson on 9/15/25.
 //
 
-#include <iostream>
+#include "dns.h"
 
 int main(int argc, const char * argv[]) {
-    // insert code here...
-    std::cout << "Hello, World!\n";
-    return 0;
+    class url url("https://dog.ceo/api/breeds/list/all");
+    
+    std::cout << "host: " << dns::resolve(url) << std::endl;
 }
