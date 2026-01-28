@@ -16,7 +16,20 @@ namespace dns {
         this->_what = what;
     }
 
+    host::host(const std::string ip, const enum protocol protocol) {
+        this->_ip = ip;
+        this->_protocol = protocol;
+    }
+
     // Member Functions
+
+    std::string host::ip() const {
+        return this->_ip;
+    }
+
+    enum protocol host::protocol() const {
+        return this->_protocol;
+    }
 
     const char* error::what() const throw() {
         return this->_what.c_str();
@@ -24,12 +37,12 @@ namespace dns {
 
     // Non-Member Functions
 
-    std::string resolve(const class url url) {
+    std::vector<host> lookup(class url url) {
         struct addrinfo hints;
 
         memset(&hints, 0, sizeof hints);
         
-        hints.ai_family = AF_UNSPEC; // IPv4 or IPv6
+        hints.ai_family = AF_UNSPEC;     // IPv4 or IPv6
         hints.ai_socktype = SOCK_STREAM; // TCP
 
         int              s;
@@ -38,22 +51,30 @@ namespace dns {
         if ((s = getaddrinfo(url.host().c_str(), NULL, &hints, &result)))
             throw dns::error(gai_strerror(s));
 
-        void* addr = NULL;
+        std::vector<host> data;
 
-        // IPv4
-        if (result->ai_family == AF_INET)
-            addr = &(((struct sockaddr_in *)result->ai_addr)->sin_addr);
-            // IPv6
-        else
-            addr = &(((struct sockaddr_in6 *)result->ai_addr)->sin6_addr);
+        for (struct addrinfo* rp = result; rp != NULL; rp = rp->ai_next) {
+            void*         addr = NULL;
+            enum protocol protocol;
 
-        char ipstr[INET6_ADDRSTRLEN];
+            if (rp->ai_family == AF_INET) {
+                addr = &(((struct sockaddr_in *)rp->ai_addr)->sin_addr);
+                protocol = ipv4;
+            } else {
+                addr = &(((struct sockaddr_in6 *)rp->ai_addr)->sin6_addr);
+                protocol = ipv6;
+            }
 
-        // Convert IP to string
-        inet_ntop(result->ai_family, addr, ipstr, sizeof ipstr);
+            char ip[INET6_ADDRSTRLEN];
+
+            // Convert IP to string
+            inet_ntop(rp->ai_family, addr, ip, sizeof ip);
+
+            data.push_back(host(std::string(ip), protocol));
+        }
 
         freeaddrinfo(result);
 
-        return std::string(ipstr);
+        return data;
     }
 }

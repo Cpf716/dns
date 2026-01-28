@@ -10,5 +10,5 @@
 int main(int argc, const char * argv[]) {
     class url url("https://dog.ceo/api/breeds/list/all");
     
-    std::cout << "host: " << dns::resolve(url) << std::endl;
+    std::cout << "host: " << dns::lookup(url)[0].ip() << std::endl;
 }
