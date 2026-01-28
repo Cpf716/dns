@@ -9,17 +9,24 @@
 #define util_h
 
 #include <iostream>
+#include <sstream>
 
 bool                     is_int(const std::string value);
 
+bool                     is_number(const std::string value);
+
+std::string              join(std::vector<std::string> values, std::string delimeter);
+
 int                      parse_int(const std::string value);
+
+double                   parse_number(const std::string value);
 
 std::vector<std::string> split(const std::string string, const std::string delimeter);
 
 void                     split(std::vector<std::string>& target, const std::string source, const std::string delimeter);
 
-bool                     starts_with(const std::string text, const std::string pattern);
+std::string              tolowerstr(std::string string);
 
-std::string              tolowerstr(const std::string string);
+std::string              trim(const std::string string);
 
 #endif /* util_h */

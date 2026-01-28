@@ -12,7 +12,6 @@
 bool is_int(const std::string value) {
     int i = 0;
     
-    // leading positive (+) or negative (-) sign
     if (i != value.length() && (value[i] == '+' || value[i] == '-'))
         i++;
     
@@ -26,8 +25,100 @@ bool is_int(const std::string value) {
     return true;
 }
 
+// 1. (\+|-)?
+// 2. (\+|-)?[0-9]+(\.[0-9]+)?
+// 3. (\+|-)?([0-9]+(\.[0-9]+)?|[0-9]*\.[0-9]+)((E|e)(\+|-)?[0-9]+)?
+bool is_number(const std::string value) {
+    if (value.empty())
+        return false;
+    
+    int i = 0;
+    
+    // Leading positive (+) or negative (-) sign
+    if (value[i] == '+' || value[i] == '-')
+        i++;
+    
+    // Find decimal point
+    int j = i;
+    
+    while (j < value.length() && value[j] != '.')
+        j++;
+    
+    // If no decimal point is found, start at the beginning (after the sign, if applicable)
+    // Find exponent
+    int k = j == value.length() ? i : j;
+    
+    while (k < value.length() && !(value[k] == 'E' || value[k] == 'e'))
+        k++;
+    
+    // Stop at the decimal point, if applicable; otherwise stop at the exponent, if applicable
+    int l = j < k ? j : k,
+        m = i;
+    
+    for (; m < l; m++)
+        if (!isdigit(value[m]))
+            return false;
+    
+    // Count the number of digits between the beginning (after sign, if applicable) and the decimal point (if applicable)
+    // and the decimal point (if applicable) and the exponent (if applicable)
+    size_t n = l - i;
+    
+    //  after decimal (if applicable) and before exponent (if applicable)
+    if (j != value.length()) {
+        for (m = j + 1; m < k; m++)
+            if (!isdigit(value[m]))
+                return false;
+        
+        n += k - j - 1;
+    }
+    
+    // There are no digits between sign (if applicable) and decimal point (if applicable)
+    // and/or decimal point (if applicable) and exponent (if applicable)
+    if (n == 0)
+        return false;
+    
+    // After exponent (if applicable)
+    if (k != value.length()) {
+        size_t l = k + 1;
+        
+        if (l == value.length())
+            return false;
+        
+        // Leading positive (+) or negative (-) sign
+        if (value[l] == '+' || value[l] == '-')
+            l++;
+        
+        if (l == value.length())
+            return false;
+        
+        for (; l < value.length(); l++)
+            if (!isdigit(value[l]))
+                return false;
+        // Single digit
+    }
+    
+    return true;
+}
+
+std::string join(std::vector<std::string> values, std::string delimeter) {
+    std::ostringstream oss;
+
+    if (values.size()) {
+        for (size_t i = 0; i < values.size() - 1; i++)
+            oss << values[i] << delimeter;
+
+        oss << values[values.size() - 1];
+    }
+
+    return oss.str();
+}
+
 int parse_int(const std::string value) {
     return is_int(value) ? stoi(value) : INT_MIN;
+}
+
+double parse_number(const std::string value) {
+    return is_number(value) ? stod(value) : NAN;
 }
 
 std::vector<std::string> split(const std::string string, const std::string delimeter) {
@@ -71,22 +162,22 @@ void split(std::vector<std::string>& target, const std::string source, const std
     target.push_back(source.substr(start));
 }
 
-bool starts_with(const std::string text, const std::string pattern) {
-    if (text.length() < pattern.length())
-        return false;
-
-    size_t index = 0;
-
-    while (index < pattern.length() && text[index] == pattern[index])
-        index++;
-
-    return index == pattern.length();
+std::string trim(const std::string string) {
+    size_t start = 0;
+    
+    while (start < string.length() && isspace(string[start]))
+        start++;
+    
+    size_t end = string.length();
+    
+    while (end > start && isspace(string[end - 1]))
+        end--;
+        
+    return string.substr(start, end - start);
 }
 
-std::string tolowerstr(const std::string string) {
-    std::string str = string;
+std::string tolowerstr(std::string string) {
+    std::transform(string.begin(), string.end(), string.begin(), ::tolower);
 
-    std::transform(str.begin(), str.end(), str.begin(), ::tolower);
-
-    return str;
+    return string;
 }

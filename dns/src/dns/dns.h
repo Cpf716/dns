@@ -16,6 +16,29 @@
 namespace dns {
     // Typedef
 
+    enum protocol { ipv4, ipv6 };
+
+    class host {
+        // Member Fields
+
+        std::string   _ip;
+        enum protocol _protocol;
+
+        // Constructors
+
+        host(const std::string ip, const enum protocol protocol);
+    public:
+        // Member Functions
+
+        std::string   ip() const;
+
+        enum protocol protocol() const;
+
+        // Non-Member Functions
+
+        friend std::vector<host> lookup(class url url);
+    };
+
     class error: public std::exception {
         // Member Fields
 
@@ -31,12 +54,12 @@ namespace dns {
 
         // Non-Member Functions
 
-        friend std::string resolve(const class url url);
+        friend std::vector<host> lookup(class url url);
     };
 
     // Non-Member Functions
 
-    std::string resolve(const class url url);
+    std::vector<host> lookup(class url url);
 }
 
 #endif /* dns_h */
